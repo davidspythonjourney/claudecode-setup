@@ -6,13 +6,21 @@ description: Use when tasked with exploring a new codebase, running broad-breadt
 # Delegate Research to Subagents
 
 <!--
-| Version | Date       | Goal                 | Status   |
-|---------|------------|----------------------|----------|
-| v1.2.0  | 2026-07-18 | Model-agnostic meta  | Active   |
+| Version | Date       | Goal                         | Status   |
+|---------|------------|------------------------------|----------|
+| v1.3.0  | 2026-07-18 | Kit XML structure            | Active   |
 -->
 
 The context window is the primary constraint. This skill teaches you how to keep the main conversation lean by routing codebase mapping, broad searches, and heavy exploration to fresh-context subagents.
 
+<system_instructions>
+1. Prefer delegation for broad or multi-file exploration; read inline for known small targets.
+2. Spawn research subagents via Claude Code’s `Agent` tool. Keep implementation edits on the main thread.
+3. Bring only verified facts back to the parent; strip tool-call narrative.
+4. Verify returned `path:line` pointers with surgical `Read` before using them in a plan.
+</system_instructions>
+
+<delegation_protocol>
 ## When to Delegate (vs. read inline)
 - **Delegate:**
   - Grep sweeps across directories (e.g., "Find every place where X is called in the backend.")
@@ -24,10 +32,10 @@ The context window is the primary constraint. This skill teaches you how to keep
   - Quick single-file reads under 150 lines.
   - Verifying a specific line number from a known file.
 
-## Delegation Protocol (How to run it)
+## How to run it
 1. **Define the Scope:** Formulate a precise, narrow prompt for the subagent. Ask: "Find the entry point of file X, trace its calls to Y, and return a list of file_path:line references."
 2. **Launch the Subagent:** Call the `Agent` tool. Give it a specific name (e.g., `researcher`, `archeologist`) and model (standard default is usually correct).
-3. **Format the Return:** Instruct the subagent to return a **structured summary** or raw data (JSON). Keep the subagents internal chat transcript out of the main thread.
+3. **Format the Return:** Instruct the subagent to return a **structured summary** or raw data (JSON). Keep the subagent’s internal chat transcript out of the main thread.
 4. **Digest the Result:** Bring *only* the verified facts back to the main thread. Strip out the "I ran these 15 grep commands" narrative.
 
 ## Prompting the Subagent
@@ -45,9 +53,10 @@ Use this template for research prompts:
 </instructions>
 ```
 
-## Best Practices in Delegation
-- **Keep starting prompts clean:** Provide only the necessary context to the subagent. Keep your main chat history out of the subagents context.
+## Best Practices
+- **Keep starting prompts clean:** Provide only the necessary context to the subagent. Keep your main chat history out of the subagent’s context.
 - **Isolate implementation to the main thread:** Limit research subagents strictly to exploration and reporting. Keep all code writing and file modifications in the main thread (or use worktree isolation if doing parallel builder agents).
 - **Verify subagent findings:** Always verify the returned file_path:line pointers exist in your own context using surgical `Read` calls before recommending them in a plan.
+</delegation_protocol>
 
 **See also:** context protection is the core constraint; keep parent thread lean.

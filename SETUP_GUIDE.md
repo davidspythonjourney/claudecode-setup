@@ -25,6 +25,7 @@ rsync -a \
 Committed `.claude/settings.json` already includes:
 
 - Portable permissions (deny / ask / allow)
+- SessionStart: re-seed pointers after compact / resume / clear
 - PreToolUse Bash guard
 - PostToolUse format-on-edit
 - Stop: run detected tests (blocks Stop on failure) + dirty-git reminder
@@ -56,9 +57,18 @@ For changes touching 3+ files or architecture: ask to plan → approve before ed
 - Stop runs detected pytest/npm tests.
 
 ### 3. Review
-Ask: "Review code changes." Uses `review-code` + `agents/code-reviewer.md`.
+Ask: "Review code changes." Skill `review-code` triages scope, then spawns
+`agents/code-reviewer.md` for the audit. The parent does not duplicate the
+audit when the subagent succeeds; if Agent spawn fails, the parent reviews
+inline with the same report schema and notes the fallback.
+
+### 4. New skills / hooks
+- Skill: ask to author with `write-prompt` → file under `.claude/skills/<name>/SKILL.md`.
+- Hook: ask `write-hook` → script under `.claude/hooks/` + wire in `.claude/settings.json`.
+- After intake chooses Python: agent locks `uv` / `ruff` / `pytest` into `CLAUDE.md` + `CONVENTIONS.md`.
 
 ## Diagnostics
-- Context drift: `/compact` or `/context`; re-seed with `@CLAUDE.md` / `@ARCHITECTURE.md`.
+- Context drift: `/compact` or `/context`; SessionStart re-seed hook fires on compact/resume/clear — still open `@CLAUDE.md` / `@ARCHITECTURE.md` if needed.
 - Bash blocked: check PreToolUse `pretooluse-bash-guard.py` and deny rules in `.claude/settings.json`.
 - Test Stop blocked: fix failing tests or temporarily adjust the Stop hook for that session if intentional.
+- Hooks menu: `/hooks` in Claude Code (read-only list).

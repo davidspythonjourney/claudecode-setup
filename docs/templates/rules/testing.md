@@ -32,7 +32,7 @@ A change is not verified because it "should pass." It is verified because a test
 
 ---
 
-## 🛠️ Step-Back Debugging Protocol (Mandatory on Test Failure)
+## Step-Back Debugging Protocol (Mandatory on Test Failure)
 Do not default to a naive trial-and-error change loop when a test fails. You must execute this step-back reasoning sequence BEFORE editing any file:
 
 ### Phase 1: Abstract (The Step-Back)
@@ -41,7 +41,7 @@ Stop and ask:
 - Identify the system boundary (API body validation, DB transaction, service exception handler).
 - State the broader subsystem relationship first before looking at the immediate failure line.
 
-### Phase 2: Trace (Zero-Shot CoT)
+### Phase 2: Trace (Systematic step-by-step trace)
 Perform a systematic step-by-step trace of the execution path:
 1. Locate the exact line of the failure and the stack trace.
 2. Read the inputs supplied to the system under test in the test definition.

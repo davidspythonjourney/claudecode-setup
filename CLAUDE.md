@@ -7,11 +7,13 @@ filled per project via the `intake-project` skill — do not invent them here.
 1. Describe the product (or paste existing context).
 2. Ask for **project intake** → fills `ARCHITECTURE.md`, `CONVENTIONS.md`, `PROJECT_STATE.md`, decisions.
 3. Plan non-trivial work with `plan-feature`; implement; review with `review-code` when it matters.
+4. New skill → `write-prompt`. New hook → `write-hook` (must wire in `.claude/settings.json`).
 
-## Core commands (update after intake)
-- **Tests:** `pytest` (Python) or `npm test` (JS/TS) — adjust to your stack
-- **Format on edit:** PostToolUse `post-edit-format.sh` (runs if tools exist)
+## Core commands (lock concrete values via intake — do not leave vague)
+- **Tests:** `uv run pytest` (Python) or project `npm test` — intake must lock one
+- **Format on edit:** PostToolUse `post-edit-format.sh` (ruff/prettier if installed)
 - **Verify on stop:** `pre-commit-tests.sh` runs detected suites; blocks Stop on failure
+- **After compact:** SessionStart `session-reseed.sh` injects `@CLAUDE.md` / `@ARCHITECTURE.md` / `@.claude/PROJECT_STATE.md` pointers
 
 ## Context hygiene
 - Prefer surgical reads (`offset`/`limit`); broad exploration via `delegate-research`.

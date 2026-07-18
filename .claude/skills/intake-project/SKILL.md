@@ -6,9 +6,9 @@ description: Structured project intake interview. Use when starting a new projec
 # Intake Project
 
 <!--
-| Version | Date       | Goal                         | Status   |
-|---------|------------|------------------------------|----------|
-| v1.0.0  | 2026-07-18 | Q&A → project truth files    | Active   |
+| Version | Date       | Goal                                      | Status   |
+|---------|------------|-------------------------------------------|----------|
+| v1.1.0  | 2026-07-18 | Q&A → truth files + lock stack commands   | Active   |
 -->
 
 Turn a vague product description into filled project truth files. Do not implement features during intake.
@@ -19,8 +19,9 @@ Turn a vague product description into filled project truth files. Do not impleme
 3. Do not invent requirements. Record unknowns as open decisions.
 4. Write only after the user confirms a summary of answers.
 5. Prefer the smallest file set that captures decisions. No new skills, rules, or packages unless the user asks.
-6. State **criticism_level** (standard | adversarial | ruthless). Default: **adversarial**.
-7. After writing files, stop. Point the user at `plan-feature` for the first implementation plan.
+6. After confirming stack, **lock concrete commands** into `CLAUDE.md` and `CONVENTIONS.md` (do not leave "pytest or npm" placeholders if the stack is decided). For Python defaults in this kit: `uv`, `ruff`, `pytest` — write those explicitly.
+7. State **criticism_level** (standard | adversarial | ruthless). Default: **adversarial**.
+8. After writing files, stop. Point the user at `plan-feature` for the first implementation plan.
 </system_instructions>
 
 <interview_protocol>
@@ -47,11 +48,23 @@ When the user confirms the summary, write or update:
 | `GOTCHAS.md` | Keep Claude Code quirks; add project-specific pitfalls only |
 | `.claude/PROJECT_STATE.md` | Phase, active tasks, open decisions from intake |
 | `.claude/memory/decisions.md` | Append-only decision log (date, decision, rationale, status) |
-| `CLAUDE.md` | Tech stack, core commands, pointers — keep lean (~40 lines) |
+| `CLAUDE.md` | Tech stack, **locked core commands**, pointers — keep lean (~40 lines) |
+| `CONVENTIONS.md` | Stack-specific style + locked format/lint/test commands |
+
+### Stack command lock (required when stack is known)
+
+When the user chooses Python (kit default posture), write these into **both** `CLAUDE.md` (Core commands) and `CONVENTIONS.md` (mechanical defaults):
+
+- **Package / env:** `uv sync`, `uv run …`, `uv add` / `uv remove` (ask before deps)
+- **Format / lint:** `uv run ruff format`, `uv run ruff check`
+- **Tests:** `uv run pytest` (and ensure Stop hook still detects the suite)
+
+If the user chooses another stack, lock *that* stack’s real commands the same way — never leave ambiguous “or” placeholders after intake.
 
 Optional (only if layout justifies it):
 - Copy a matching rule from `docs/templates/rules/` into `.claude/rules/` when those paths will exist.
 - Refresh `.claude/map.md` via `uv run python utils/generate_map.py` after structure settles.
+- If the user wants lint/typecheck on every edit, use skill `write-hook` to wire `post-edit-lint.sh` / `post-edit-typecheck.sh`.
 
 Do **not** invent research archives or meta-docs during intake.
 </write_targets>

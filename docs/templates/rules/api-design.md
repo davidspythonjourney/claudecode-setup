@@ -20,8 +20,8 @@ These rules apply automatically when you are working on files inside `src/api/` 
 The API router is a **thin coordination layer**. It must validate the incoming request, delegate the execution to a Service, wrap any raised exception, and return a clean, schema-conforming HTTP response. Keep routers lightweight by delegating business logic and database transactions entirely to the Service layer.
 
 ## Positive Guidelines & Best Practices
-- **Schema-Driven Input:** Always validate incoming request payloads (such as JSON body, headers, or query parameters) using explicit input schemas (Pydantic / Zod). This guarantees type safety and structure validation at the gateway boundary.
-- **Explicit Response Schema:** Always define an explicit response model or output schema for every router handler. Validating responses before sending prevents data leakages and guarantees contract consistency.
+- **Schema-Driven Input:** Always validate incoming request payloads (such as JSON body, headers, or query parameters) using explicit input schemas (Pydantic / Zod). This enforces type and structure checks at the gateway boundary.
+- **Explicit Response Schema:** Always define an explicit response model or output schema for every router handler. Validating responses before sending reduces the risk of data leakage and keeps the API contract consistent.
 - **Semantic HTTP Status Codes:** Ensure every response maps to a clear, meaningful HTTP status code:
   - `201 Created` for resource creations.
   - `204 No Content` for successful empty responses (e.g., deletions).

@@ -6,9 +6,9 @@ description: Audit or revise an existing prompt, SKILL.md, CLAUDE.md rule, or sy
 # Apply Prompting Best Practices (Audit)
 
 <!--
-| Version | Date       | Goal                 | Status   |
-|---------|------------|----------------------|----------|
-| v1.3.0  | 2026-07-18 | Honesty + criticism  | Active   |
+| Version | Date       | Goal                      | Status   |
+|---------|------------|---------------------------|----------|
+| v1.4.0  | 2026-07-18 | Kit canonical XML tags    | Active   |
 -->
 
 Grounded in Anthropic docs, Lee Boonstra's Google whitepaper, and OpenAI Cookbook (Evaluation Flywheel). **Role split:** this skill *audits*; `write-prompt` *authors*.
@@ -27,7 +27,8 @@ Grounded in Anthropic docs, Lee Boonstra's Google whitepaper, and OpenAI Cookboo
 
 <context_framework>
 ## Structure & Positive Instruction Focus
-- Section with XML tags: `<instructions>`, `<context>`, `<input>`, `<output_format>`.
+- **Kit canonical tags:** `<system_instructions>`, `<role_persona>`, `<criticism_level>`, `<context_framework>`, `<few_shot_examples>`, `<output_format>`, `<dynamic_input>` (plus skill-specific peers such as `<interview_protocol>`, `<delegation_protocol>`, `<handoff_payload>`).
+- Generic Anthropic examples may use `<instructions>` / `<context>` / `<input>` — when auditing this kit, map those to the kit tags above.
 - Prefer positive phrasing for guidance. Keep hard bans negative when needed ("never commit secrets").
 - Authoring order: static blocks (instructions, schemas, examples) first; dynamic input last. This is *authoring discipline* for prefix reuse — not a promise of 50% cost savings inside Claude Code.
 
@@ -65,7 +66,7 @@ Documenting the loop is not the same as having evals; note the gap if none exist
 
 <checklist>
 ### Always
-- [ ] Sectioned with clear boundaries (XML or equivalent)
+- [ ] Sectioned with kit canonical tags (or clear equivalent)
 - [ ] Says what to do; hard bans stay explicit when needed
 - [ ] No secrets embedded
 - [ ] One prompt = one task (split if not)

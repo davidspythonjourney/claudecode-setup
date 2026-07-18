@@ -20,15 +20,16 @@ Copy/rsync everything **except** `.git/`, `.venv/`, `.env`, `.claude/settings.lo
 
 | Path | Role |
 |------|------|
-| `settings.json` | Portable permissions + PreToolUse / format PostToolUse / Stop tests |
+| `settings.json` | Portable permissions + SessionStart re-seed / PreToolUse / format PostToolUse / Stop tests |
+| `hooks/session-reseed.sh` | Re-seed pointers on compact/resume/clear (wired) |
 | `hooks/pretooluse-bash-guard.py` | Deny dangerous Bash |
 | `hooks/post-edit-format.sh` | Format on edit (wired) |
 | `hooks/post-edit-lint.sh` | Optional — **not wired** |
 | `hooks/post-edit-typecheck.sh` | Optional — **not wired** |
 | `hooks/pre-commit-tests.sh` | Verify-on-stop (wired) |
 | `hooks/on-stop-remind.sh` | Dirty-git reminder (wired) |
-| `skills/*/SKILL.md` | intake, plan, review, tdd, write/audit prompt, delegate-research |
-| `agents/code-reviewer.md` | Review subagent |
+| `skills/*/SKILL.md` | intake, plan, review, tdd, write/audit prompt, write-hook, delegate-research |
+| `agents/code-reviewer.md` | Review worker spawned by `review-code` |
 | `memory/decisions.md` | Empty decision log |
 | `PROJECT_STATE.md` | Phase / tasks stub |
 | `map.md` | Regenerable file tree (`utils/generate_map.py`) |

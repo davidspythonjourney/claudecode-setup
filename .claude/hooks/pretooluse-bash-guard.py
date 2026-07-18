@@ -26,6 +26,7 @@ DENY_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b(shutdown|reboot|halt)\b"), "power control commands are denied"),
     (re.compile(r"\b(dd|mkfs|newfs|diskutil)\b"), "disk/format tools are denied"),
     (re.compile(r"\bkill(all)?\s+-9\b|\bpkill\b"), "force-kill process commands are denied"),
+    (re.compile(r"\bscp\b"), "scp is denied by project PreToolUse guard"),
 ]
 
 

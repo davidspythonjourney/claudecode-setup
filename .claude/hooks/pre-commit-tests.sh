@@ -21,13 +21,25 @@ run_pytest() {
   fi
 }
 
+# True when package.json has a "jest" dependency version or a "jest" config object.
+uses_jest() {
+  [ -f package.json ] || return 1
+  grep -Eq '"jest"\s*:\s*"' package.json && return 0
+  grep -Eq '"jest"\s*:\s*\{' package.json && return 0
+  return 1
+}
+
 if [ -f pytest.ini ] || [ -f conftest.py ] || ls tests/*.py >/dev/null 2>&1 || ls test_*.py >/dev/null 2>&1; then
   run_pytest
 fi
 
 if [ -f package.json ] && grep -q '"test"' package.json; then
   echo "Running JS/TS tests via npm test..."
-  npm test -- --watchAll=false || failed=1
+  if uses_jest; then
+    CI=true npm test -- --watchAll=false || failed=1
+  else
+    CI=true npm test || failed=1
+  fi
   ran=1
 fi
 

@@ -24,7 +24,7 @@ These rules apply automatically when editing database models, schemas, or migrat
 
 ## Indexing Mandate
 - **Foreign Keys:** Create an explicit index for every foreign key column. Explicit indexes are required on foreign keys to prevent table scans on joins and deletes.
-- **Unique Constraints:** Define unique constraints at the database level to guarantee integrity across concurrent writes.
+- **Unique Constraints:** Define unique constraints at the database level to enforce integrity across concurrent writes.
 
 ## Safe Migration Guidelines
 - **Zero-Downtime:** Ensure all migrations are backward-compatible with the immediately preceding application version.
