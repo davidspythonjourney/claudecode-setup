@@ -1,0 +1,16 @@
+[project]
+name = "claude-code-ship-kit"
+version = "0.1.0"
+description = "Portable Claude Code skeleton (skills, hooks, permissions)"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

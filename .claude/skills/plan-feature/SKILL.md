@@ -1,103 +1,73 @@
 ---
 name: plan-feature
-description: Use when planning a non-trivial feature, refactor touching 3+ files, architectural decision, or anything ambiguous before implementing. Produces a plan file with problem, constraints, options, recommended approach, file-by-file changes, risks, and verification. Trigger on "plan", "design", "refactor", "how should I", "architect", "approach".
+description: Plan a non-trivial feature, refactor touching 3+ files, or architectural decision before implementing. Produces a readable plan (and optional structured block). Trigger on "plan", "design", "refactor", "how should I", "architect", "approach".
 ---
 
-# Plan Feature (XML & Schema Structured)
+# Plan Feature
 
-This skill enforces a logical, traceable engineering planning cycle. It uses a structured three-tier taxonomy and embeds explicit JSON Schema input scaffolding to guarantee logical and complete plans.
+<!--
+| Version | Date       | Goal                      | Status   |
+|---------|------------|---------------------------|----------|
+| v1.5.0  | 2026-07-18 | Honesty + criticism_level | Active   |
+-->
+
+Read-only planning until the plan is approved. Markdown-first for humans; optional trailing JSON if requested.
 
 <system_instructions>
-1. **Capabilities & Constraints:** You are read-only during planning. Do not edit, create, or delete any files (other than writing to the plan file) until the plan is approved.
-2. **Analysis Mandate:** You must read the referenced files surgically (`offset`/`limit`) and list dependencies BEFORE recommending a design.
-3. **Strict Structural Compliance:** Your final plan must conform exactly to the schema inside `<input_scaffolding>`.
+1. Read-only except writing the plan file. Do not implement until approved.
+2. If goals, constraints, or integration points are ambiguous: stop and ask (prefer **AskUserQuestion** when available). Do not invent architecture or APIs.
+3. Read referenced files surgically (`offset`/`limit`); list dependencies before recommending a design.
+4. State **criticism_level** (standard | adversarial | ruthless). Default: **adversarial**.
+5. Write the plan to `.claude/plans/<slug>.md` unless the user names another path.
+6. Lead with markdown. Append JSON only if asked.
 </system_instructions>
 
+<criticism_level>
+- **standard:** Clear options and a recommendable path.
+- **adversarial (default):** Stress-test constraints, list what could break, reject vague goals.
+- **ruthless:** Attack your own recommended approach; require a self-critique and a "do nothing / simplify" option when appropriate.
+</criticism_level>
+
 <context_framework>
-Every plan must answer the following in logical order:
-1. **Problem Statement:** What user intent is being solved.
-2. **Constraints & Context:** Current files, tech stack boundaries, non-negotiable limitations.
-3. **Options Considered:** 2-3 approaches with decisive trade-offs.
-4. **Recommended Approach & Order of Implementation:** File-by-file changes list.
-5. **Risks & Smoke Checks:** What could break and how to catch it fast.
-6. **Verification Checks:** Specific tests that prove correctness.
+Every plan answers, in order:
+1. Problem statement
+2. Constraints & context (files, stack, hard limits)
+3. Options (2–3) with trade-offs; mark selected/rejected
+4. Recommended approach + order of implementation (file-by-file)
+5. Risks (incl. race conditions, failure modes, coupling) & smoke checks
+6. Verification (existing tests to run / new tests to write)
+7. Self-critique of the plan
+
+When the change ties multiple modules together, explicitly cover: ownership boundaries, sync vs async, shared state, and what happens on partial failure.
 </context_framework>
 
-<input_scaffolding>
-Your written plan must conform to this schema:
-```json
-{
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "EngineeringPlan",
-  "type": "object",
-  "properties": {
-    "problem": { "type": "string" },
-    "constraints_and_context": {
-      "type": "object",
-      "properties": {
-        "files_involved": { "type": "array", "items": { "type": "string" } },
-        "limitations": { "type": "array", "items": { "type": "string" } }
-      },
-      "required": ["files_involved", "limitations"]
-    },
-    "options_considered": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": { "type": "string" },
-          "tradeoff_reason": { "type": "string" },
-          "status": { "type": "string", "enum": ["selected", "rejected"] }
-        },
-        "required": ["name", "tradeoff_reason", "status"]
-      }
-    },
-    "recommended_approach": {
-      "type": "object",
-      "properties": {
-        "file_changes": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "file": { "type": "string" },
-              "change_summary": { "type": "string" },
-              "rationale": { "type": "string" }
-            },
-            "required": ["file", "change_summary", "rationale"]
-          }
-        },
-        "order_of_execution": { "type": "array", "items": { "type": "string" } }
-      },
-      "required": ["file_changes", "order_of_execution"]
-    },
-    "risks_and_smoke_checks": {
-      "type": "array",
-      "items": { "type": "string" }
-    },
-    "verification_strategy": {
-      "type": "object",
-      "properties": {
-        "existing_tests_to_run": { "type": "array", "items": { "type": "string" } },
-        "new_tests_to_write": { "type": "array", "items": { "type": "string" } }
-      },
-      "required": ["existing_tests_to_run", "new_tests_to_write"]
-    }
-  },
-  "required": [
-    "problem",
-    "constraints_and_context",
-    "options_considered",
-    "recommended_approach",
-    "risks_and_smoke_checks",
-    "verification_strategy"
-  ]
-}
+<few_shot_examples>
+Example 1 — concrete feature (selected Redis blacklist for logout): include 2 options, file_changes, verification_strategy.
+
+Example 2 — vague request (edge):
+```markdown
+# Plan
+criticism_level: adversarial
+## Problem
+User asked to "make the app better" with no success criteria.
+## Recommended approach
+Reject implementation planning until goals are measurable.
+## Options
+- Ask clarifying questions (selected)
+- Guess a rewrite (rejected — high thrash)
+## Self-critique
+Pushing for clarity may feel slow; shipping without criteria is worse.
 ```
-</input_scaffolding>
+</few_shot_examples>
 
-<json_truncation_handling>
-If your JSON output is cut off or truncated due to token limit constraints, emit as many valid JSON objects as possible. The system will process your response through a python `json-repair` wrapper to restore structural validity before ingestion.
+<output_format>
+## Markdown plan (default)
 
-Begin your response with an opening brace: {
-</json_truncation_handling>
+Include: criticism_level, problem, constraints, options, recommendation, file-by-file changes, risks, verification, plan_path, self-critique.
+
+## Optional JSON (only if user asks)
+
+Useful fields: `problem`, `constraints_and_context`, `options_considered`, `recommended_approach`, `risks_and_smoke_checks`, `verification_strategy`, `plan_path`, `criticism_level`, `self_critique`.
+
+If optional JSON is requested and may be large, prefer a short markdown plan plus a small JSON block, or write JSON to a file with a schema. Prefer tool/structured output over free-form JSON in chat.
+</output_format>

@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local / secrets (machine-specific Claude Code overrides)
+.env
+.claude/settings.local.json
+*.log
+
+# Maintainer-only proxy/demo harness — not part of the ship kit
+local-dev/
+start.sh
